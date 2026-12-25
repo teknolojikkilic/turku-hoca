@@ -19,12 +19,12 @@ const YEREL={d:null,b:{},async ac(){try{this.d=await new Promise((o,x)=>{const r
  async sil(s,id){if(!this.d){delete(this.b[s]||{})[id];return}await this.is(s,'readwrite',o=>{o.delete(id)})}};
 const sunucuHata=(m,kod)=>{haber(m);return Object.assign(new Error(m),{soylendi:true,kod})};
 async function api(yol,o={}){let c;try{c=await fetch('/api'+yol,{credentials:'same-origin',...o,...(o.json?{body:JSON.stringify(o.json),headers:{'Content-Type':'application/json'}}:{})})}catch(e){if(o.sessiz)throw e;throw sunucuHata('Siteye ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.')}
- const j=await c.json().catch(()=>({}));if(!c.ok){if(c.status===401)girisPencere(true);if(o.sessiz)throw Object.assign(new Error(j.hata),{kod:c.status});throw sunucuHata(j.hata||'Bir sorun oldu, yeniden deneyin.',c.status)}return j}
+ const j=await c.json().catch(()=>({}));if(!c.ok){if(o.sessiz)throw Object.assign(new Error(j.hata),{kod:c.status});throw sunucuHata(j.hata||'Bir sorun oldu, yeniden deneyin.',c.status)}return j}
 let yuklenen=0;
 /* Dosyayı 1 MB'lık parçalarla gönderir. Kopan parça üç kez yeniden denenir. */
 async function dosyaGonder(b,ad){if(b.size>UZAK.dosyaSinir)throw sunucuHata('Bu dosya '+Math.round(b.size/1048576)+' MB. En fazla '+Math.round(UZAK.dosyaSinir/1048576)+' MB olabilir. Videoyu YouTube\'a koyup linkini ekleyebilirsiniz.');yuklenen++;
  try{const d=await api('/dosya',{method:'POST',json:{boyut:b.size,tip:b.type}}),n=Math.ceil(b.size/d.parca);let sira=0,biten=0;
-  const isci=async()=>{while(sira<n){const i=sira++;for(let k=0;;k++){try{await api('/dosya/'+d.id+'/'+i,{method:'PUT',body:b.slice(i*d.parca,(i+1)*d.parca),headers:{'Content-Type':'application/octet-stream'},sessiz:true});break}catch(e){if(k>=3||e.kod===401)throw sunucuHata('Yükleme yarıda kaldı. İnternet bağlantınızı kontrol edip yeniden deneyin.');await new Promise(o=>setTimeout(o,1500*(k+1)))}}
+  const isci=async()=>{while(sira<n){const i=sira++;for(let k=0;;k++){try{await api('/dosya/'+d.id+'/'+i,{method:'PUT',body:b.slice(i*d.parca,(i+1)*d.parca),headers:{'Content-Type':'application/octet-stream'},sessiz:true});break}catch(e){if(k>=3)throw sunucuHata('Yükleme yarıda kaldı. İnternet bağlantınızı kontrol edip yeniden deneyin.');await new Promise(o=>setTimeout(o,1500*(k+1)))}}
    biten++;if(n>2&&biten<n)haber((ad||'Dosya')+' yükleniyor, %'+Math.round(biten/n*100))}};
   await Promise.all([isci(),isci(),isci()]);await api('/dosya/'+d.id+'/bitir',{method:'POST'});return{dosya:d.id,type:d.tip,size:b.size}}finally{yuklenen--}}
 const UZAK={dosyaSinir:250*1048576,veri:null,async cek(){this.veri=await api('/veri')},async hepsi(s){if(!this.veri)await this.cek();return this.veri[s]||[]},
@@ -273,28 +273,21 @@ $('f-ornek').onclick=async()=>{try{for(const s of['sarki','konser'])for(const x 
 /* ---------- Açılış ---------- */
 async function tohum(){const y=(a,g)=>{const b=bugun(),d=new Date(b.getFullYear(),a,g);return iso(d<b?new Date(b.getFullYear()+1,a,g):d)};const s=[['o1',"Üsküdar'a Gider İken",'Anonim','La',70],['o2','Çanakkale İçinde','Anonim','Re',45],['o3','Yüksek Yüksek Tepelere','Anonim','Mi',15]].map(([id,ad,yore,ton,yuzde],i)=>({id,ad,yore,ton,yuzde,not:'',ornek:true,zaman:i}));for(const x of s)await koy('sarki',x);
  await koy('konser',{id:'o4',ad:'23 Nisan konseri',tarih:y(3,23),saat:'10:30',yer:'Okul bahçesi',tur:'Konser',sarkilar:['o1','o2'],ornek:true});await koy('konser',{id:'o5',ad:'Yıl sonu konseri',tarih:y(5,11),saat:'19:30',yer:'Konferans salonu',tur:'Konser',sarkilar:['o1','o2','o3'],ornek:true});await DB.koy('ayar',{id:'ilk',v:1})}
-/* Şifre yok: site özel linkle açılır, cihaz bir daha sormaz */
-let girisAcik=false,durumBilgi={};
-function girisPencere(bitti){if(girisAcik)return;girisAcik=true;if(dlg.open)dlg.close();durdur();calarKapat();const yanlis=location.hash==='#gecersiz';pencere('Bu sahne özel linkle açılır',h('div',null,h('p',{class:'soluk',style:'margin-bottom:16px',text:yanlis||bitti?'Bu link artık geçerli değil. Yeni linke dokunun ya da buraya yapıştırın.':'Size gönderilen linke bir kez dokunun, bu cihaz sizi hatırlar. Linki buraya da yapıştırabilirsiniz.'}),alan('Özel link','d-link',{sart:true,ipucu:location.origin+'/g/...'})),'Sahneye gir',()=>{const m=/([0-9a-f]{20})\/?\s*$/.exec($('d-link').value);if(!m)haber('Bu bir site linki değil. Linkin tamamını yapıştırın.');else location.href='/g/'+m[1];return false});
- dlg.querySelector('.dalt .btn:not(.ana)').remove()}
-dlg.addEventListener('cancel',e=>{if(girisAcik)e.preventDefault()});dlg.addEventListener('keydown',e=>{if(girisAcik&&e.key==='Escape')e.preventDefault()});
-async function yerYaz(){const u=DB===UZAK;$('f-link').hidden=!u;if(!u){if(!YEREL.d)$('f-yer').textContent='Bu tarayıcı saklamaya izin vermiyor. Sayfa kapanınca eklenenler gider, önce yedek indirin.';return}
- try{const d=durumBilgi=await api('/durum',{sessiz:true}),y=d.dolu/d.sinir*100;UZAK.dosyaSinir=d.dosyaSinir||UZAK.dosyaSinir;$('f-yer').textContent='Eklediğiniz her şey sitede saklanır, özel linkle açtığınız her cihazda görünür.'+(y>=1?' Yerin %'+Math.round(y)+' kadarı dolu.':'')}catch(e){}}
+let durumBilgi={};
+async function yerYaz(){const u=DB===UZAK;if(!u){if(!YEREL.d)$('f-yer').textContent='Bu tarayıcı saklamaya izin vermiyor. Sayfa kapanınca eklenenler gider, önce yedek indirin.';return}
+ try{const d=durumBilgi=await api('/durum',{sessiz:true}),y=d.dolu/d.sinir*100;UZAK.dosyaSinir=d.dosyaSinir||UZAK.dosyaSinir;$('f-yer').textContent='Eklediğiniz her şey sitede saklanır, her cihazda görünür.'+(y>=1?' Yerin %'+Math.round(y)+' kadarı dolu.':'')}catch(e){}}
 /* Veri tabanı bağlanmadan önce bu tarayıcıya eklenenler varsa siteye taşınır */
 async function tasi(){try{await YEREL.ac();if(!YEREL.d)return;let n=0;for(const s of['kayit','sarki','eser','konser'])for(const x of await YEREL.hepsi(s)){if(!x.ornek&&!V[s].some(y=>y.id===x.id)){if(!n)haber('Bu cihazdaki kayıtlar siteye taşınıyor');await koy(s,x);n++}await YEREL.sil(s,x.id)}if(n){ciz();haber('Bu cihazdaki '+n+' kayıt siteye taşındı.')}}catch(e){}}
 async function veriOku(){for(const s in V)V[s]=await DB.hepsi(s);if(!(await DB.hepsi('ayar')).some(x=>x.id==='ilk'))await tohum()}
 async function veriAc(){UZAK.veri=null;await veriOku();ciz();await yerYaz();tasi().then(yerYaz)}
 /* Başka cihazda eklenen, sekmeye dönünce görünsün */
-let sonBakis=Date.now();document.addEventListener('visibilitychange',async()=>{if(document.hidden||DB!==UZAK||girisAcik||dlg.open||yuklenen||sur||Date.now()-sonBakis<15e3)return;sonBakis=Date.now();try{const v=await api('/veri',{sessiz:true});if(dlg.open||yuklenen||girisAcik)return;for(const s in V)V[s]=v[s];ciz()}catch(e){if(e.kod===401)girisPencere(true)}});
-$('f-link').onclick=async()=>{let l;try{l=(await api('/link')).link}catch(e){return}const adres=()=>location.origin+'/g/'+l,i=alan('Bu linki bilen siteyi görür ve değiştirir','d-link',{deger:adres()}),g=i.querySelector('input');g.readOnly=true;
- const y=h('button',{type:'button',class:'link',text:'Linki yenile',on:{async click(){if(y.dataset.emin){try{l=(await api('/link/yenile',{method:'POST'})).link;g.value=adres();y.textContent='Yenilendi';y.disabled=true}catch(e){}}else{y.dataset.emin=1;y.textContent='Eski link her cihazda kapanır. Yine de yenile'}}}});
- pencere('Özel link',h('div',null,i,h('div',{class:'dalt',style:'justify-content:space-between'},y,h('div',{class:'sira'},h('button',{type:'button',class:'btn',text:'Kapat',on:{click(){dlg.close()}}}),h('button',{type:'button',class:'btn ana',text:'Linki kopyala',on:{async click(){try{await navigator.clipboard.writeText(g.value);haber('Link kopyalandı.')}catch(e){g.select();haber('Linki seçtim, kopyalayabilirsiniz.')}}}})))),null,()=>false)};
+let sonBakis=Date.now();document.addEventListener('visibilitychange',async()=>{if(document.hidden||DB!==UZAK||dlg.open||yuklenen||sur||Date.now()-sonBakis<15e3)return;sonBakis=Date.now();try{const v=await api('/veri',{sessiz:true});if(dlg.open||yuklenen)return;for(const s in V)V[s]=v[s];ciz()}catch(e){}});
 /* Sunucuyu sorar. Ücretsiz sunucu uyuyor olabilir, bu yüzden bir süre bekleyip yeniden dener. */
 async function sunucuBak(){for(let k=0;k<8;k++){let c;try{c=await fetch('/api/durum',{credentials:'same-origin'})}catch(e){if(window.claude?.use)return{vt:'yok'}}
   if(c){if(c.ok&&/json/.test(c.headers.get('content-type')||''))return c.json();if(c.status===404||c.ok)return{vt:'yok'}}haber('Sahne hazırlanıyor, birkaç saniye bekleyin.');await new Promise(o=>setTimeout(o,3000+k*1000))}return{vt:'hata'}}
-async function basla(d){ikon($('s-oynat'),false);ikon($('m-oynat'),false,'Metronomu başlat');vurusCiz();mh.oninput();git();const b=performance.now(),dr=durumBilgi=await sunucuBak();
+async function basla(d){ikon($('s-oynat'),false);ikon($('m-oynat'),false,'Metronomu başlat');vurusCiz();mh.oninput();git();const dr=durumBilgi=await sunucuBak();
  if(dr.vt==='hata'){$('f-yer').textContent='Siteye ulaşılamadı. Sayfayı birazdan yenileyin.';haber('Siteye ulaşılamadı. Birazdan yenileyin.','Yenile',()=>location.reload());ciz();return}
- try{if(dr.vt==='var'){DB=UZAK;if(dr.giris)await veriAc();else{await new Promise(o=>setTimeout(o,AZ||location.hash.length>1?0:Math.max(0,2300-(performance.now()-b))));girisPencere()}}else{await YEREL.ac();await veriOku();navigator.storage?.persist?.().catch(()=>{});await yerYaz();ciz()}}catch(e){ciz()}
+ try{if(dr.vt==='var'){DB=UZAK;await veriAc()}else{await YEREL.ac();await veriOku();navigator.storage?.persist?.().catch(()=>{});await yerYaz();ciz()}}catch(e){ciz()}
  if(d&&d.P&&d.ad==='Örnek parça'){P={...TEMIZ,...d.P};ayarYaz();if(pr)esnet()}
  document.fonts?.ready.then(dalgaCiz)}
 addEventListener('beforeunload',e=>{if(yuklenen||degisti&&!ornek)e.preventDefault()});

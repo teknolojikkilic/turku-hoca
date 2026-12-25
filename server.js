@@ -1,15 +1,15 @@
 'use strict';
 // Türkü Hoca'nın Sahnesi. Bütün veriler (kayıtlar, videolar, şarkılar, konserler) Postgres'te durur.
 // Ortam değişkeni: DATABASE_URL (Neon bağlantı adresi). Yoksa site çalışır, veriler tarayıcıda kalır.
-// Şifre yok: site özel linkle (/g/...) açılır. Linki görmek için Neon SQL ekranında:
-//   select 'https://turku-hoca.onrender.com/g/' || (deger->>'link') from ayar where anahtar = 'davet';
+// Site herkese açıktır: giriş yoktur, adresi bilen görür ve değiştirir.
+// Silinen kayıtlar 30 gün saklanır. Geri getirmek için Neon SQL ekranında:
+//   update veri set silindi = null where silindi is not null;
 const express = require('express'), crypto = require('crypto'), path = require('path'), { Pool } = require('pg');
 
 const PARCA = 1024 * 1024;
 const DOSYA_SINIR = (+process.env.DOSYA_SINIR_MB || 250) * 1024 * 1024;
 const TOPLAM_SINIR = (+process.env.TOPLAM_SINIR_MB || 900) * 1024 * 1024;
 const TURLER = new Set(['sarki', 'konser', 'eser', 'kayit', 'ayar']);
-const YIL = 365 * 24 * 3600;
 
 const havuz = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, max: 6, idleTimeoutMillis: 20000, connectionTimeoutMillis: 15000 }) : null;
 if (havuz) havuz.on('error', e => console.error('Havuz:', e.message));
@@ -18,40 +18,26 @@ const sor = (q, p) => havuz.query(q, p);
 let hazirlik = null;
 function hazirla() {
   if (!hazirlik) hazirlik = sor(`
-    create table if not exists ayar (anahtar text primary key, deger jsonb not null);
     create table if not exists veri (tur text not null, id text not null, v jsonb not null, silindi timestamptz, primary key (tur, id));
     create table if not exists dosya (id text primary key, tip text not null, boyut bigint not null, tamam boolean not null default false, son timestamptz not null default now());
     create table if not exists parca (dosya_id text not null references dosya(id) on delete cascade, sira int not null, veri bytea not null, primary key (dosya_id, sira));
     alter table parca alter column veri set storage external;`).catch(e => { hazirlik = null; throw e; });
   return hazirlik;
 }
-const ayarOku = async k => (await sor('select deger from ayar where anahtar=$1', [k])).rows[0]?.deger;
 
-/* Özel link ve oturum: linke bir kez dokunan cihaz hatırlanır */
-const esit = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
-const imza = (gizli, son) => crypto.createHmac('sha256', gizli).update('oturum.' + son).digest('hex');
-const yeniDavet = () => ({ link: crypto.randomBytes(10).toString('hex'), gizli: crypto.randomBytes(32).toString('hex') });
-async function davetOku() {
-  const d = await ayarOku('davet');
-  if (d && /^[0-9a-f]{20}$/.test(d.link)) return d;
-  // Yalnız harf ve rakam: sonu işaretle biten link mesajlaşma uygulamalarında kopabiliyor
-  await sor(`insert into ayar values ('davet', $1) on conflict (anahtar) do update set deger=excluded.deger where ayar.deger->>'link' !~ '^[0-9a-f]{20}$'`, [yeniDavet()]);
-  return ayarOku('davet');
-}
-function cerezYaz(req, res, davet) {
-  const son = Math.floor(Date.now() / 1000) + YIL;
-  res.cookie('oturum', son + '.' + imza(davet.gizli, son), { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: YIL * 1000, path: '/' });
-}
-function girisli(req, davet) {
-  const m = /(?:^|;\s*)oturum=(\d+)\.([0-9a-f]{64})/.exec(req.headers.cookie || '');
-  return !!(davet && m && +m[1] > Date.now() / 1000 && esit(m[2], imza(davet.gizli, m[1])));
-}
-
-/* Silinenlerin ve yarım kalan yüklemelerin yerini boşaltır */
+/* Silinenler 30 gün geri getirilebilir. Yer gerekirse en eski silinenden başlayarak boşaltılır. */
+const KULLANILAN = `select 1 from veri v where v.v->'blob'->>'dosya' = d.id or v.v->'kapak'->>'dosya' = d.id`;
 async function temizle() {
-  await sor(`delete from veri where silindi < now() - interval '2 minutes'`);
-  await sor(`delete from dosya d where d.son < now() - interval '1 hour' and not exists
-    (select 1 from veri v where v.v->'blob'->>'dosya' = d.id or v.v->'kapak'->>'dosya' = d.id)`);
+  await sor(`delete from veri where silindi < now() - interval '30 days'`);
+  await sor(`delete from dosya d where d.son < now() - interval '1 hour' and not exists (${KULLANILAN})`);
+}
+async function yerAc(gerek) {
+  while (await kullanim() + gerek > TOPLAM_SINIR) {
+    const e = (await sor(`delete from veri where (tur, id) = (select tur, id from veri where silindi < now() - interval '2 minutes' and v ? 'blob' order by silindi limit 1) returning v`)).rows[0];
+    if (!e) return false;
+    await sor(`delete from dosya d where d.id = any($1) and not exists (${KULLANILAN})`, [[e.v.blob?.dosya, e.v.kapak?.dosya].filter(Boolean)]);
+  }
+  return true;
 }
 const kullanim = async () => +(await sor('select coalesce(sum(boyut),0) t from dosya')).rows[0].t;
 
@@ -60,16 +46,7 @@ app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use((req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' }); next(); });
 app.get('/saglik', (req, res) => res.send('ok'));
-app.get('/g/:link', async (req, res) => {
-  res.set('Cache-Control', 'no-store');
-  if (!havuz) return res.redirect('/');
-  try {
-    await hazirla();
-    const d = await davetOku();
-    if (!esit(req.params.link, d.link)) return res.redirect('/#gecersiz');
-    cerezYaz(req, res, d); res.redirect('/');
-  } catch (e) { console.error('Davet:', e.message); res.redirect('/'); }
-});
+app.get('/g/:eski', (req, res) => res.redirect('/')); // eski özel linkler de siteyi açsın
 
 const api = express.Router();
 const sar = f => (req, res, next) => f(req, res, next).catch(next);
@@ -79,20 +56,9 @@ const json = express.json({ limit: '300kb' });
 api.get('/durum', sar(async (req, res) => {
   if (!havuz) return res.json({ vt: 'yok' });
   await hazirla();
-  const d = await davetOku(), g = girisli(req, d);
-  if (g) cerezYaz(req, res, d);
-  res.json({ vt: 'var', giris: g, ...(g ? { dolu: await kullanim(), sinir: TOPLAM_SINIR, dosyaSinir: DOSYA_SINIR } : {}) });
+  res.json({ vt: 'var', dolu: await kullanim(), sinir: TOPLAM_SINIR, dosyaSinir: DOSYA_SINIR });
 }));
 api.use((req, res, next) => havuz ? hazirla().then(() => next(), next) : res.status(503).json({ hata: 'Veri tabanı bağlı değil.' }));
-
-// Buradan aşağısı yalnız özel linkle girenlere açık
-api.use(sar(async (req, res, next) => { req.davet = await davetOku(); if (!girisli(req, req.davet)) return res.status(401).json({ hata: 'Siteyi özel linkinizle açın.' }); next(); }));
-
-api.get('/link', (req, res) => res.json({ link: req.davet.link }));
-api.post('/link/yenile', sar(async (req, res) => {
-  const d = yeniDavet();
-  await sor(`update ayar set deger=$1 where anahtar='davet'`, [d]); cerezYaz(req, res, d); res.json({ link: d.link });
-}));
 
 const kimlikUygun = s => /^[A-Za-z0-9_-]{1,64}$/.test(s);
 api.get('/veri', sar(async (req, res) => {
@@ -115,7 +81,7 @@ api.post('/dosya', json, sar(async (req, res) => {
   if (!(boyut > 0)) return res.status(400).json({ hata: 'Dosya boş.' });
   if (boyut > DOSYA_SINIR) return res.status(413).json({ hata: `Dosya çok büyük. En fazla ${DOSYA_SINIR / 1048576} MB olabilir.` });
   await temizle();
-  if (await kullanim() + boyut > TOPLAM_SINIR) return res.status(507).json({ hata: 'Sitede yer kalmadı. Eski bir video ya da kaydı silin.' });
+  if (!await yerAc(boyut)) return res.status(507).json({ hata: 'Sitede yer kalmadı. Eski bir video ya da kaydı silin.' });
   const id = crypto.randomBytes(16).toString('hex');
   await sor('insert into dosya (id, tip, boyut) values ($1,$2,$3)', [id, tip, boyut]);
   res.json({ id, tip, parca: PARCA });
@@ -165,4 +131,4 @@ app.use('/api', api);
 app.use(express.static(path.join(__dirname, 'public'), { setHeaders: r => r.set('Cache-Control', 'no-cache') }));
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => { console.log('Sahne açık, port', port, havuz ? '' : '(DATABASE_URL yok, veriler tarayıcıda)'); if (havuz) hazirla().then(davetOku).then(temizle).then(() => console.log('Veri tabanı hazır')).catch(e => console.error('Veri tabanı:', e.message)); });
+app.listen(port, () => { console.log('Sahne açık, port', port, havuz ? '' : '(DATABASE_URL yok, veriler tarayıcıda)'); if (havuz) hazirla().then(temizle).then(() => console.log('Veri tabanı hazır')).catch(e => console.error('Veri tabanı:', e.message)); });
