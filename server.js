@@ -1,7 +1,8 @@
 'use strict';
 // Türkü Hoca'nın Sahnesi. Bütün veriler (kayıtlar, videolar, şarkılar, konserler) Postgres'te durur.
 // Ortam değişkeni: DATABASE_URL (Neon bağlantı adresi). Yoksa site çalışır, veriler tarayıcıda kalır.
-// Şifre unutulursa Neon SQL ekranında: delete from ayar where anahtar = 'sifre';  Site yeni şifre ister.
+// Şifre yok: site özel linkle (/g/...) açılır. Linki görmek için Neon SQL ekranında:
+//   select 'https://turku-hoca.onrender.com/g/' || (deger->>'link') from ayar where anahtar = 'davet';
 const express = require('express'), crypto = require('crypto'), path = require('path'), { Pool } = require('pg');
 
 const PARCA = 1024 * 1024;
@@ -26,22 +27,24 @@ function hazirla() {
 }
 const ayarOku = async k => (await sor('select deger from ayar where anahtar=$1', [k])).rows[0]?.deger;
 
-/* Şifre ve oturum */
-const ozet = (sifre, tuz) => new Promise((o, x) => crypto.scrypt(sifre, tuz, 32, (e, k) => e ? x(e) : o(k.toString('hex'))));
+/* Özel link ve oturum: linke bir kez dokunan cihaz hatırlanır */
 const esit = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const imza = (gizli, son) => crypto.createHmac('sha256', gizli).update('oturum.' + son).digest('hex');
-const yeniSifre = async s => { const tuz = crypto.randomBytes(16).toString('hex'); return { tuz, ozet: await ozet(s, tuz), gizli: crypto.randomBytes(32).toString('hex') }; };
-function cerezYaz(req, res, kayit) {
+const yeniDavet = () => ({ link: crypto.randomBytes(12).toString('base64url'), gizli: crypto.randomBytes(32).toString('hex') });
+async function davetOku() {
+  const d = await ayarOku('davet');
+  if (d) return d;
+  await sor(`insert into ayar values ('davet', $1) on conflict do nothing`, [yeniDavet()]);
+  return ayarOku('davet');
+}
+function cerezYaz(req, res, davet) {
   const son = Math.floor(Date.now() / 1000) + YIL;
-  res.cookie('oturum', son + '.' + imza(kayit.gizli, son), { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: YIL * 1000, path: '/' });
+  res.cookie('oturum', son + '.' + imza(davet.gizli, son), { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: YIL * 1000, path: '/' });
 }
-function girisli(req, kayit) {
+function girisli(req, davet) {
   const m = /(?:^|;\s*)oturum=(\d+)\.([0-9a-f]{64})/.exec(req.headers.cookie || '');
-  return !!(kayit && m && +m[1] > Date.now() / 1000 && esit(m[2], imza(kayit.gizli, m[1])));
+  return !!(davet && m && +m[1] > Date.now() / 1000 && esit(m[2], imza(davet.gizli, m[1])));
 }
-const denemeler = new Map();
-function cokDeneme(ip) { const d = denemeler.get(ip); if (d && Date.now() - d.t > 15 * 60e3) { denemeler.delete(ip); return false; } return !!d && d.n >= 10; }
-function hataliDeneme(ip) { const d = denemeler.get(ip) || { n: 0, t: Date.now() }; d.n++; denemeler.set(ip, d); if (denemeler.size > 5000) denemeler.clear(); }
 
 /* Silinenlerin ve yarım kalan yüklemelerin yerini boşaltır */
 async function temizle() {
@@ -56,6 +59,16 @@ app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use((req, res, next) => { res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'same-origin', 'X-Frame-Options': 'SAMEORIGIN' }); next(); });
 app.get('/saglik', (req, res) => res.send('ok'));
+app.get('/g/:link', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!havuz) return res.redirect('/');
+  try {
+    await hazirla();
+    const d = await davetOku();
+    if (!esit(req.params.link, d.link)) return res.redirect('/#gecersiz');
+    cerezYaz(req, res, d); res.redirect('/');
+  } catch (e) { console.error('Davet:', e.message); res.redirect('/'); }
+});
 
 const api = express.Router();
 const sar = f => (req, res, next) => f(req, res, next).catch(next);
@@ -65,36 +78,19 @@ const json = express.json({ limit: '300kb' });
 api.get('/durum', sar(async (req, res) => {
   if (!havuz) return res.json({ vt: 'yok' });
   await hazirla();
-  const s = await ayarOku('sifre'), g = girisli(req, s);
-  res.json({ vt: 'var', kurulu: !!s, giris: g, ...(g ? { dolu: await kullanim(), sinir: TOPLAM_SINIR, dosyaSinir: DOSYA_SINIR } : {}) });
+  const d = await davetOku(), g = girisli(req, d);
+  if (g) cerezYaz(req, res, d);
+  res.json({ vt: 'var', giris: g, ...(g ? { dolu: await kullanim(), sinir: TOPLAM_SINIR, dosyaSinir: DOSYA_SINIR } : {}) });
 }));
 api.use((req, res, next) => havuz ? hazirla().then(() => next(), next) : res.status(503).json({ hata: 'Veri tabanı bağlı değil.' }));
 
-const uygunSifre = s => typeof s === 'string' && s.length >= 6 && s.length <= 200;
-api.post('/kur', json, sar(async (req, res) => {
-  if (!uygunSifre(req.body?.sifre)) return res.status(400).json({ hata: 'Şifre en az 6 karakter olmalı.' });
-  const k = await yeniSifre(req.body.sifre);
-  const r = await sor(`insert into ayar values ('sifre', $1) on conflict do nothing`, [k]);
-  if (!r.rowCount) return res.status(409).json({ hata: 'Şifre zaten belirlenmiş.' });
-  cerezYaz(req, res, k); res.json({ tamam: true });
-}));
-api.post('/giris', json, sar(async (req, res) => {
-  if (cokDeneme(req.ip)) return res.status(429).json({ hata: 'Çok fazla yanlış deneme oldu. 15 dakika sonra yeniden deneyin.' });
-  const k = await ayarOku('sifre');
-  if (!k || !esit(await ozet(String(req.body?.sifre || '').slice(0, 200), k.tuz), k.ozet)) { hataliDeneme(req.ip); return res.status(401).json({ hata: 'Şifre yanlış.' }); }
-  denemeler.delete(req.ip); cerezYaz(req, res, k); res.json({ tamam: true });
-}));
-api.post('/cikis', (req, res) => { res.clearCookie('oturum', { path: '/' }); res.json({ tamam: true }); });
+// Buradan aşağısı yalnız özel linkle girenlere açık
+api.use(sar(async (req, res, next) => { req.davet = await davetOku(); if (!girisli(req, req.davet)) return res.status(401).json({ hata: 'Siteyi özel linkinizle açın.' }); next(); }));
 
-// Buradan aşağısı yalnız şifreyle girenlere açık
-api.use(sar(async (req, res, next) => { req.sifre = await ayarOku('sifre'); if (!girisli(req, req.sifre)) return res.status(401).json({ hata: 'Önce giriş yapın.' }); next(); }));
-
-api.post('/sifre', json, sar(async (req, res) => {
-  if (cokDeneme(req.ip)) return res.status(429).json({ hata: 'Çok fazla yanlış deneme oldu. 15 dakika sonra yeniden deneyin.' });
-  if (!esit(await ozet(String(req.body?.eski || '').slice(0, 200), req.sifre.tuz), req.sifre.ozet)) { hataliDeneme(req.ip); return res.status(403).json({ hata: 'Şimdiki şifre yanlış.' }); }
-  if (!uygunSifre(req.body?.yeni)) return res.status(400).json({ hata: 'Yeni şifre en az 6 karakter olmalı.' });
-  const k = await yeniSifre(req.body.yeni);
-  await sor(`update ayar set deger=$1 where anahtar='sifre'`, [k]); cerezYaz(req, res, k); res.json({ tamam: true });
+api.get('/link', (req, res) => res.json({ link: req.davet.link }));
+api.post('/link/yenile', sar(async (req, res) => {
+  const d = yeniDavet();
+  await sor(`update ayar set deger=$1 where anahtar='davet'`, [d]); cerezYaz(req, res, d); res.json({ link: d.link });
 }));
 
 const kimlikUygun = s => /^[A-Za-z0-9_-]{1,64}$/.test(s);
@@ -168,4 +164,4 @@ app.use('/api', api);
 app.use(express.static(path.join(__dirname, 'public'), { setHeaders: r => r.set('Cache-Control', 'no-cache') }));
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => { console.log('Sahne açık, port', port, havuz ? '' : '(DATABASE_URL yok, veriler tarayıcıda)'); if (havuz) hazirla().then(temizle).then(() => console.log('Veri tabanı hazır')).catch(e => console.error('Veri tabanı:', e.message)); });
+app.listen(port, () => { console.log('Sahne açık, port', port, havuz ? '' : '(DATABASE_URL yok, veriler tarayıcıda)'); if (havuz) hazirla().then(davetOku).then(temizle).then(() => console.log('Veri tabanı hazır')).catch(e => console.error('Veri tabanı:', e.message)); });
