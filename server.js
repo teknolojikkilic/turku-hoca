@@ -9,7 +9,7 @@ const express = require('express'), crypto = require('crypto'), path = require('
 const PARCA = 1024 * 1024;
 const DOSYA_SINIR = (+process.env.DOSYA_SINIR_MB || 250) * 1024 * 1024;
 const TOPLAM_SINIR = (+process.env.TOPLAM_SINIR_MB || 900) * 1024 * 1024;
-const TURLER = new Set(['sarki', 'konser', 'eser', 'kayit', 'ayar']);
+const TURLER = new Set(['sarki', 'konser', 'eser', 'kayit', 'ayar', 'kaynak', 'proje']);
 
 const havuz = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, max: 6, idleTimeoutMillis: 20000, connectionTimeoutMillis: 15000 }) : null;
 if (havuz) havuz.on('error', e => console.error('Havuz:', e.message));
@@ -62,7 +62,7 @@ api.use((req, res, next) => havuz ? hazirla().then(() => next(), next) : res.sta
 
 const kimlikUygun = s => /^[A-Za-z0-9_-]{1,64}$/.test(s);
 api.get('/veri', sar(async (req, res) => {
-  const c = { sarki: [], konser: [], eser: [], kayit: [], ayar: [] };
+  const c = { sarki: [], konser: [], eser: [], kayit: [], ayar: [], kaynak: [], proje: [] };
   for (const r of (await sor('select tur, v from veri where silindi is null')).rows) c[r.tur]?.push(r.v);
   res.json(c);
 }));
