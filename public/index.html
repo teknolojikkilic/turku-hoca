@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Türkü Hoca'nın Sahnesi</title>
+<meta name="description" content="Ses stüdyosu, portfolyo, koro şarkıları ve konser takvimi.">
+<meta property="og:title" content="Türkü Hoca'nın Sahnesi">
+<meta property="og:description" content="Perde açılıyor hocam.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a0a15">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Instrument+Sans:wght@400..700&display=swap">
+<style>
+/* Düzen: konser programı. Tek dünya: kadife perde, sahne ışığı. Kart yok, ince çizgiler var. */
+:root{color-scheme:dark;--kadife:#2a0a15;--perde:#5a1229;--panel:#371020;--cizgi:#6b2a3c;--isik:#fcecd4;--soluk:#d9b3ab;--pirinc:#e6ae58;--mavi:#9dc6ea;
+--baslik:"Bodoni Moda","Bodoni 72",Didot,Georgia,serif;--govde:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box}html{height:100%;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100%;background:var(--kadife);color:var(--isik);font:400 16px/1.55 var(--govde);padding-bottom:calc(var(--alt,0px) + 24px)}
+h1,h2,h3{font-family:var(--baslik);font-weight:500;line-height:1.08;margin:0;text-wrap:balance}h2{font-size:clamp(38px,6vw,60px);letter-spacing:-.01em}h3{font-size:25px}p{margin:0;max-width:62ch}
+h2,.bpm{font-variation-settings:"opsz" 34}h3,.marka,.imza,.prog b,.prog h2,.ozet b,.yuzde,.no,.konserk b,.calar .ad{font-variation-settings:"opsz" 11}
+[hidden]{display:none!important}.wrap{max-width:1120px;margin:0 auto;padding:0 20px}.view{padding:44px 0 40px}.soluk{color:var(--soluk)}.kucuk{font-size:14px}.sayi{font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--mavi);outline-offset:3px}
+.btn{background:none;border:1px solid var(--cizgi);border-radius:3px;padding:9px 15px;min-height:42px;line-height:1.3}.btn:hover{border-color:var(--pirinc)}.btn:disabled{opacity:.42;cursor:default;border-color:var(--cizgi)}
+.btn.ana{background:var(--pirinc);border-color:var(--pirinc);color:#2a0a15;font-weight:600}.btn.ana:hover{background:#f2c47c}.btn[aria-pressed=true]{background:var(--isik);border-color:var(--isik);color:#2a0a15}
+.link{background:none;border:0;padding:6px 0;color:var(--soluk);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--cizgi);font-size:14px}.link:hover{color:var(--isik)}
+.sira{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.bas{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between;margin-bottom:30px}.bas p{margin-top:10px}
+.ornek{font-size:12px;color:var(--mavi);border:1px solid currentColor;border-radius:99px;padding:1px 8px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.ust{position:sticky;top:0;z-index:20;background:var(--kadife);border-bottom:1px solid var(--cizgi)}
+.ust .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:58px}
+.marka{font:italic 500 22px var(--baslik);color:var(--isik);text-decoration:none;white-space:nowrap}
+.menu{display:flex;gap:4px}.menu a{color:var(--soluk);text-decoration:none;padding:17px 12px 15px;border-bottom:2px solid transparent;font-size:15px}
+.menu a:hover{color:var(--isik)}.menu a[aria-current=page]{color:var(--isik);border-color:var(--pirinc)}
+@media(max-width:720px){.menu{position:fixed;left:0;right:0;bottom:0;background:#1f0710;border-top:1px solid var(--cizgi);gap:0;justify-content:space-between;padding:0 4px env(safe-area-inset-bottom);z-index:30}
+.menu a{flex:1 1 auto;text-align:center;font-size:12.5px;padding:15px 2px 14px;border-bottom:0;border-top:2px solid transparent}.ust .wrap{min-height:50px}body{--alt:52px}}
+</style>
+<header class="ust"><div class="wrap"><a class="marka" href="#sahne">Türkü Hoca</a>
+<nav class="menu" aria-label="Bölümler"><a href="#sahne">Sahne</a><a href="#studyo">Stüdyo</a><a href="#portfolyo">Portfolyom</a><a href="#sarkilar">Şarkılar</a><a href="#takvim">Takvim</a><a href="#prova">Prova</a></nav></div></header>
+<main>
+
+<style>
+.sahne{position:relative;overflow:hidden;min-height:min(690px,calc(100vh - 58px));display:flex;align-items:center;background:#1c0610}
+.sahne canvas{position:absolute;inset:0;width:100%;height:100%}
+.perde{position:absolute;top:0;bottom:0;width:58%;z-index:2;pointer-events:none;background:repeating-linear-gradient(90deg,#3d0a1b 0,#7a1a37 22px,#8f2443 30px,#5a1229 46px,#3d0a1b 62px);box-shadow:0 0 60px #0009}
+.perde.sol{left:0;transform:translateX(-88%);animation:sol 2.1s cubic-bezier(.6,0,.15,1) .15s backwards}.perde.sag{right:0;transform:translateX(88%);animation:sag 2.1s cubic-bezier(.6,0,.15,1) .15s backwards}
+@keyframes sol{from{transform:translateX(-12%)}}@keyframes sag{from{transform:translateX(12%)}}
+.sahne .wrap{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px 72px;align-items:end;padding-top:56px;padding-bottom:64px;max-width:1020px}
+.sahne h1{font-size:clamp(68px,11.5vw,148px);line-height:.86;letter-spacing:-.025em}.sahne h1 span{display:block;font-style:italic;color:var(--pirinc);padding-left:.42em}
+.notum{margin-top:30px;font-size:18px;max-width:40ch}.imza{font:italic 500 24px var(--baslik);margin-top:14px}
+.prog h2{font-size:27px;font-style:italic;margin-bottom:8px;letter-spacing:0}.prog ol{list-style:none;margin:0;padding:0}
+.prog li a{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;color:inherit;text-decoration:none;padding:11px 0}.prog b{font:500 21px var(--baslik)}
+.prog i{border-bottom:2px dotted #a35a63;transform:translateY(-5px);min-width:14px}.prog span{color:var(--soluk);font-size:14.5px;text-align:right}.prog a:hover b{color:var(--pirinc)}
+@media(max-width:820px){.sahne .wrap{grid-template-columns:minmax(0,1fr);padding:44px 34px 48px}.perde.sol{transform:translateX(-93%)}.perde.sag{transform:translateX(93%)}.sahne{min-height:0}}
+</style>
+<section id="v-sahne" class="sahne"><canvas id="isik" aria-hidden="true"></canvas><div class="perde sol"></div><div class="perde sag"></div>
+<div class="wrap"><div><h1>Türkü <span>Hoca</span></h1>
+<p class="notum">Hocam, bize şarkıları siz öğrettiniz. Bu sahne de sizin olsun: kayıtlarınız, videolarınız, koronuz ve konserleriniz tek yerde dursun.</p><p class="imza">Öğrenciniz Kılıç</p></div>
+<div class="prog"><h2>Program</h2><ol>
+<li><a href="#studyo"><b>Stüdyo</b><i></i><span>yükle, ayır, düzenle</span></a></li>
+<li><a href="#portfolyo"><b>Portfolyom</b><i></i><span id="p-port">videolar</span></a></li>
+<li><a href="#sarkilar"><b>Şarkılar</b><i></i><span id="p-sarki">koro</span></a></li>
+<li><a href="#takvim"><b>Takvim</b><i></i><span id="p-takvim">konserler</span></a></li>
+<li><a href="#prova"><b>Prova</b><i></i><span>piyano ve metronom</span></a></li></ol></div></div></section>
+
+<style>
+.dalga{position:relative;background:#1c0610;border:1px solid var(--cizgi);border-radius:4px}.dalga canvas{display:block;width:100%;height:210px;touch-action:pan-y;cursor:text}
+.dalga.suru{outline:2px dashed var(--pirinc);outline-offset:4px}.pbilgi{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;margin-bottom:12px}.pbilgi h3{overflow-wrap:anywhere}
+.tasima{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.oynat{width:58px;height:58px;border-radius:50%;background:var(--pirinc);border:0;color:#2a0a15;display:grid;place-items:center;flex:none}.oynat:hover{background:#f2c47c}.oynat svg{width:22px;height:22px;fill:currentColor}
+.saat{font-size:21px;min-width:128px}.araclar{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0;border-top:1px solid var(--cizgi)}.araclar .btn{padding:7px 12px;font-size:15px;min-height:40px}
+.secim{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14.5px;color:var(--soluk);padding-bottom:14px}.secim input{width:86px;background:#1c0610;border:1px solid var(--cizgi);border-radius:3px;padding:7px 9px;color:var(--isik)}
+.hazir{display:flex;gap:8px;overflow-x:auto;padding:4px 0 6px;margin:8px 0 4px;scrollbar-width:thin}.hazir .btn{flex:none}
+.masa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 56px;margin-top:26px;padding-top:26px;border-top:1px solid var(--cizgi)}.masa h3{margin-bottom:14px}.masa .genis{grid-column:1/-1}
+.ayar{display:grid;grid-template-columns:118px minmax(0,1fr) 66px;gap:12px;align-items:center;min-height:42px}.ayar label{font-size:15px}.ayar output{font-size:14px;color:var(--soluk);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{--d:0%;appearance:none;-webkit-appearance:none;width:100%;height:30px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:linear-gradient(90deg,var(--pirinc) var(--d),var(--cizgi) var(--d))}input[type=range]::-moz-range-track{height:4px;border-radius:9px;background:linear-gradient(90deg,var(--pirinc) var(--d),var(--cizgi) var(--d))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--isik);margin-top:-8px;border:0}input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--isik);border:0}
+input[type=range]:disabled{opacity:.4;cursor:default}
+.kanallar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 34px}.kanal .k1{display:flex;justify-content:space-between;align-items:center;gap:6px}.kanal b{font-weight:600}.kanal button{background:none;border:1px solid var(--cizgi);border-radius:3px;font-size:13px;padding:6px 9px;min-height:34px}.kanal button[aria-pressed=true]{background:var(--mavi);border-color:var(--mavi);color:#1c0610}
+.kanal.v{--pirinc:#e6ae58}.kanal.m{--pirinc:#9dc6ea}.ayirkutu{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-bottom:16px}.ayirkutu h3{margin:0 0 6px}
+.eq{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:440px}.eq div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13.5px;color:var(--soluk)}.eq input{writing-mode:vertical-lr;direction:rtl;width:30px;height:140px}
+.eq input::-webkit-slider-runnable-track{width:4px;height:100%;background:var(--cizgi)}.eq input::-webkit-slider-thumb{margin:0 0 0 -8px}.eq input::-moz-range-track{width:4px;height:100%;background:var(--cizgi)}
+.liste{list-style:none;margin:0;padding:0}.liste li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--cizgi)}.liste .ad{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.minioynat{width:42px;height:42px;border-radius:50%;border:1px solid var(--pirinc);color:var(--pirinc);background:none;display:grid;place-items:center;flex:none}.minioynat svg{width:15px;height:15px;fill:currentColor}.minioynat:hover{background:var(--pirinc);color:#2a0a15}
+.mesgul{position:absolute;inset:0;background:#1c0610e6;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:16px;border-radius:4px}.mesgul progress{width:220px;accent-color:var(--pirinc)}
+.kayitta{color:#ff9c8c}@media(max-width:820px){.masa{grid-template-columns:minmax(0,1fr)}.kanallar{grid-template-columns:repeat(2,minmax(0,1fr))}.dalga canvas{height:160px}}@media(max-width:480px){.kanallar{grid-template-columns:minmax(0,1fr)}.ayar{grid-template-columns:104px minmax(0,1fr) 58px}}
+</style>
+<section id="v-studyo" class="view" hidden><div class="wrap">
+<div class="bas"><div><h2>Stüdyo</h2><p class="soluk">Bir şarkı yükleyin, vokalini müziğinden ayırın, tonunu koroya göre ayarlayın, yankısını verin.</p></div>
+<div class="sira"><button class="btn ana" id="s-yukle">Müzik yükle</button><button class="btn" id="s-mik">Mikrofonla kaydet</button><input type="file" id="s-dosya" accept="audio/*,video/*" hidden><input type="file" id="s-dosya2" accept="audio/*,video/*" hidden></div></div>
+<div class="pbilgi"><h3 id="s-ad">Örnek parça</h3><span class="ornek" id="s-ornek">örnek</span><span class="soluk kucuk sayi" id="s-bilgi"></span></div>
+<div class="dalga" id="s-dalga"><canvas id="s-tuval" role="img" aria-label="Ses dalgası. Sürükleyerek bölüm seçilir."></canvas><div class="mesgul" id="s-mesgul" hidden><span id="s-mesaj"></span><progress id="s-ilerle" max="1" value="0"></progress></div></div>
+<div class="tasima"><button class="oynat" id="s-oynat" aria-label="Çal"></button><span class="saat sayi" id="s-saat">0:00 / 0:00</span>
+<button class="btn" id="s-dongu" aria-pressed="false">Döngü</button><button class="btn" id="s-yakin">Yakınlaş</button><button class="btn" id="s-uzak">Tümünü göster</button><button class="btn ana" id="s-kaydet" style="margin-left:auto">Kaydet</button></div>
+<div class="araclar" id="s-araclar"></div>
+<div class="secim"><label for="s-bas">Seçim</label><input id="s-bas" inputmode="decimal" aria-label="Seçim başlangıcı, saniye"><span>ile</span><input id="s-bit" inputmode="decimal" aria-label="Seçim bitişi, saniye"><span>saniye arası</span><button class="link" id="s-secsil">Seçimi kaldır</button></div>
+<div class="hazir" id="s-hazir" aria-label="Hazır ayarlar"></div>
+<div class="masa">
+<div class="genis"><div class="ayirkutu"><div><h3>Vokal ve müzik</h3><p class="soluk kucuk" id="s-ayirnot">Ayırınca vokal, davul, bas ve enstrümanın sesini tek tek açıp kısabilirsiniz.</p></div><button class="btn ana" id="s-ayir">Vokali ayır</button></div><div class="kanallar" id="s-kanallar"></div></div>
+<div><h3>Hız ve ton</h3><div id="g-hiz"></div></div>
+<div><h3>Yankı ve salon</h3><div id="g-yanki"></div><div class="sira" style="margin-top:10px"><span class="kucuk soluk">Efekt nereye:</span><button class="btn" id="fx-all" aria-pressed="true">Her şeye</button><button class="btn" id="fx-v" aria-pressed="false" disabled>Yalnız vokale</button></div></div>
+<div><h3>Ekolayzır</h3><div class="eq" id="g-eq"></div></div>
+<div><h3>Karakter</h3><div id="g-kar"></div></div>
+<div class="genis"><h3>Kayıtlarım</h3><ul class="liste" id="s-kayitlar"></ul></div></div>
+</div></section>
+
+<style>
+.izgara{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 26px}.eser{min-width:0}.eser .kare{position:relative;display:block;width:100%;aspect-ratio:16/10;background:#1c0610 center/cover;border:0;border-radius:4px;overflow:hidden;padding:0}
+.eser:first-child{grid-column:span 2;grid-row:span 2}.eser .kare::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1c0610aa,transparent 45%)}.eser .kare svg{position:absolute;left:16px;bottom:16px;width:30px;height:30px;fill:var(--isik);z-index:1}
+.eser img{width:100%;height:100%;object-fit:cover;display:block}.eser h3{margin:12px 0 2px;font-size:22px;overflow-wrap:anywhere}.bosluk{border:1px dashed var(--cizgi);border-radius:4px;padding:52px 24px;display:grid;justify-items:start;gap:14px}
+@media(max-width:820px){.izgara{grid-template-columns:minmax(0,1fr)}.eser:first-child{grid-column:auto}}
+</style>
+<section id="v-portfolyo" class="view" hidden><div class="wrap"><div class="bas"><div><h2>Portfolyom</h2><p class="soluk">Çektiğiniz videolar, konser kayıtları ve fotoğraflar.</p></div><div class="sira"><button class="btn ana" id="p-ekle">Video veya fotoğraf ekle</button><button class="btn" id="p-link">YouTube linki ekle</button><input type="file" id="p-dosya" accept="video/*,image/*" multiple hidden></div></div><div id="p-liste"></div></div></section>
+
+<style>
+.ozet{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:12px}.ozet b{font:500 54px/1 var(--baslik);color:var(--pirinc)}
+.sarki{border-top:1px solid var(--cizgi);padding:20px 0 16px}.sarki .s1{display:grid;grid-template-columns:44px auto minmax(20px,1fr) auto;gap:14px;align-items:baseline}.sarki .no{font:italic 400 20px var(--baslik);color:var(--soluk)}
+.sarki h3{font-size:28px;overflow-wrap:anywhere;min-width:0}.sarki .nokta{border-bottom:2px dotted #8d4753;transform:translateY(-6px)}.sarki .yuzde{font:500 34px/1 var(--baslik)}.sarki .s2{padding-left:58px;display:grid;gap:4px}
+.sarki .durum{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;color:var(--soluk);font-size:14.5px}.sarki .durum strong{color:var(--isik);font-weight:600}.sarki.tamam .yuzde{color:var(--pirinc)}.sarki .not{white-space:pre-wrap;color:var(--soluk)}
+.sarki .isler{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+@media(max-width:600px){.sarki .s1{grid-template-columns:minmax(0,1fr) auto}.sarki .no,.sarki .nokta{display:none}.sarki .s2{padding-left:0}.sarki h3{font-size:25px}}
+</style>
+<section id="v-sarkilar" class="view" hidden><div class="wrap"><div class="bas"><div><h2>Koro şarkıları</h2><p class="soluk">Çalıştığınız şarkıyı yazın, ne kadarı bittiyse çubuğu o kadar çekin.</p></div><button class="btn ana" id="k-ekle">Şarkı ekle</button></div><div class="ozet" id="k-ozet"></div><div id="k-liste"></div></div></section>
+
+<style>
+.takvim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px 60px;align-items:start}.ayb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.ayb h3{font-size:30px}
+.gunler{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-left:1px solid var(--cizgi);border-top:1px solid var(--cizgi)}.gunler span,.gunler button{border:0;border-right:1px solid var(--cizgi);border-bottom:1px solid var(--cizgi);background:none;text-align:left;padding:7px 9px;min-width:0}
+.gunler span{font-size:13px;color:var(--soluk)}.gunler button{aspect-ratio:1/.92;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;overflow:hidden}.gunler button:hover{background:var(--panel)}.gunler .bugun{box-shadow:inset 0 0 0 2px var(--mavi)}
+.gunler .konser{background:var(--pirinc);color:#2a0a15;font-weight:600}.gunler .konser:hover{background:#f2c47c}.gunler .provag{background:var(--perde)}.gunler small{font-size:11.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.konserk{display:grid;grid-template-columns:92px minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid var(--cizgi)}.konserk .gun b{display:block;font:500 46px/1 var(--baslik);color:var(--pirinc)}.konserk .gun span{font-size:14px;color:var(--soluk)}.konserk h3{margin-bottom:4px;overflow-wrap:anywhere}.konserk ul{margin:8px 0 0;padding-left:18px;color:var(--soluk);font-size:15px}.konserk.gecti{opacity:.62}
+@media(max-width:820px){.takvim{grid-template-columns:minmax(0,1fr)}.gunler small{display:none}.konserk{grid-template-columns:74px minmax(0,1fr)}}
+</style>
+<section id="v-takvim" class="view" hidden><div class="wrap"><div class="bas"><div><h2>Konser takvimi</h2><p class="soluk">Bir güne dokunun, konseri ya da provayı yazın.</p></div><button class="btn ana" id="t-ekle">Konser ekle</button></div>
+<div class="takvim"><div><div class="ayb"><button class="btn" id="t-once" aria-label="Önceki ay">‹</button><h3 id="t-ay"></h3><button class="btn" id="t-sonra" aria-label="Sonraki ay">›</button></div><div class="gunler" id="t-gunler"></div></div><div id="t-liste"></div></div></div></section>
+
+<style>
+.piyano{position:relative;display:flex;height:230px;touch-action:none;user-select:none;-webkit-user-select:none}.piyano button{border:0;padding:0;touch-action:none}.beyaz{flex:1;background:#fbf1e2;color:#6b2a3c!important;border-right:1px solid #b89a92!important;border-radius:0 0 5px 5px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px!important;font-size:14px;font-weight:600}
+.siyah{position:absolute;top:0;height:60%;background:#1a0510;border-radius:0 0 4px 4px;z-index:1}.beyaz.bas1{background:var(--pirinc)}.siyah.bas1{background:var(--pirinc)}
+.vuruslar{display:flex;flex-wrap:wrap;gap:12px;min-height:46px;align-items:center;margin:18px 0}.vuruslar i{width:18px;height:18px;border-radius:50%;border:2px solid var(--soluk)}.vuruslar i.kuv{width:32px;height:32px;border-color:var(--pirinc)}.vuruslar i.simdi{background:var(--isik);border-color:var(--isik)}.vuruslar i.ara{margin-left:12px}
+.bpm{font:500 76px/1 var(--baslik)}.iki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 60px;margin-top:44px;padding-top:30px;border-top:1px solid var(--cizgi)}@media(max-width:820px){.iki{grid-template-columns:minmax(0,1fr)}.piyano{height:200px}}
+</style>
+<section id="v-prova" class="view" hidden><div class="wrap"><div class="bas"><div><h2>Prova</h2><p class="soluk">Koroya ses verin, usulü sayın.</p></div><div class="sira"><button class="btn" id="o-eksi">Daha kalın</button><button class="btn" id="o-arti">Daha ince</button></div></div>
+<div class="piyano" id="piyano"></div>
+<div class="iki"><div><h3>Metronom</h3><div class="vuruslar" id="m-vurus"></div><div class="sira"><button class="oynat" id="m-oynat" aria-label="Metronomu başlat"></button><span class="bpm sayi" id="m-bpm">92</span><span class="soluk">vuruş / dakika</span></div><input type="range" id="m-hiz" min="40" max="260" value="92" aria-label="Metronom hızı"></div>
+<div><h3>Usul</h3><p class="soluk" style="margin:8px 0 16px">Aksak usullerde büyük daireler kuvvetli vuruşları gösterir.</p><div class="sira" id="m-usul"></div></div></div></div></section>
+</main>
+
+<style>
+.alt{border-top:1px solid var(--cizgi);padding:18px 0;margin-top:30px}.alt .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:14px;color:var(--soluk)}.alt p{flex:1 1 320px;max-width:none}
+.calar{position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--isik);color:#2a0a15;padding:10px 0}.calar .wrap{display:grid;grid-template-columns:auto minmax(0,auto) minmax(60px,1fr) auto auto;gap:14px;align-items:center}.calar .ad{font:500 19px var(--baslik);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calar .oynat{width:44px;height:44px;background:#5a1229;color:var(--isik)}.calar input{--pirinc:#8f2443;--cizgi:#d8bfa6}.calar input::-webkit-slider-thumb{background:#5a1229}.calar input::-moz-range-thumb{background:#5a1229}.calar .kapat{background:none;border:0;font-size:15px;text-decoration:underline;padding:8px 0}
+body.calan{--alt:70px}@media(max-width:720px){.calar{bottom:calc(51px + env(safe-area-inset-bottom))}body.calan{--alt:122px}.calar .sayi{display:none}.calar .wrap{grid-template-columns:auto minmax(0,1fr) minmax(60px,1fr) auto}}
+dialog{background:var(--panel);color:var(--isik);border:1px solid var(--cizgi);border-radius:6px;padding:26px;width:min(520px,calc(100vw - 32px));max-height:88vh;overflow:auto}dialog::backdrop{background:#12030acc}dialog h3{font-size:30px;margin-bottom:16px}
+.alan{display:grid;gap:5px;margin-bottom:14px}.alan>label,.alan>span{font-size:14px;color:var(--soluk)}.alan input:not([type=range]):not([type=checkbox]),.alan select,.alan textarea{width:100%;background:#1c0610;border:1px solid var(--cizgi);border-radius:3px;padding:10px 12px;min-height:44px}.alan2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.sec{display:flex;gap:10px;align-items:center;padding:6px 0}.sec input{width:19px;height:19px;accent-color:var(--pirinc)}.dalt{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:20px}.izle{width:min(960px,calc(100vw - 24px));padding:16px;background:#12030a}.izle video,.izle img{display:block;width:100%;max-height:74vh;object-fit:contain;background:#000}.izle h3{font-size:24px;margin:0}
+.haber{position:fixed;inset:auto;margin:0;border:0;left:50%;transform:translateX(-50%);bottom:calc(var(--alt,0px) + 20px);z-index:60;background:var(--mavi);color:#1c0610;border-radius:4px;padding:11px 16px;display:flex;gap:16px;align-items:center;max-width:calc(100vw - 32px);width:max-content}.haber button{background:none;border:0;font-weight:700;text-decoration:underline;padding:4px}
+</style>
+<footer class="alt"><div class="wrap"><p id="f-yer">Eklediğiniz her şey yalnız bu cihazdaki tarayıcıda saklanır.</p><button class="link" id="f-sifre" hidden>Şifreyi değiştir</button><button class="link" id="f-cikis" hidden>Çıkış yap</button><button class="link" id="f-ornek">Örnekleri sil</button><button class="link" id="f-yedek">Yedek indir</button><button class="link" id="f-yukle">Yedekten yükle</button><input type="file" id="f-dosya" hidden></div></footer>
+<div class="calar" id="calar" hidden><div class="wrap"><button class="oynat" id="c-oynat" aria-label="Çal"></button><span class="ad" id="c-ad"></span><input type="range" id="c-yer" min="0" max="1000" value="0" aria-label="Şarkıda ilerle"><span class="sayi kucuk" id="c-saat"></span><button class="kapat" id="c-kapat">Kapat</button></div></div>
+<dialog id="dlg"></dialog><div class="haber" id="haber" role="status" popover="manual" hidden></div>
+
+<script type="text/plain" id="isci">
+// Ses işleme: ayrı iş parçacığında çalışır.
+function fftPlan(N){const c=new Float64Array(N/2),s=new Float64Array(N/2),r=new Uint32Array(N),b=Math.log2(N);for(let i=0;i<N/2;i++){c[i]=Math.cos(2*Math.PI*i/N);s[i]=Math.sin(2*Math.PI*i/N)}
+ for(let i=0;i<N;i++){let x=i,y=0;for(let j=0;j<b;j++){y=y<<1|x&1;x>>=1}r[i]=y}
+ return function(re,im,inv){for(let i=0;i<N;i++){const j=r[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let h=1;h<N;h<<=1){const st=N/(2*h);for(let k=0;k<h;k++){const wr=c[k*st],wi=inv?s[k*st]:-s[k*st];for(let i=k;i<N;i+=2*h){const j=i+h,xr=re[j]*wr-im[j]*wi,xi=re[j]*wi+im[j]*wr;re[j]=re[i]-xr;im[j]=im[i]-xi;re[i]+=xr;im[i]+=xi}}}}}
+const adim=(a,b,x)=>{x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x)};
+// sıralı pencerede eskiyi çıkar yeniyi koy
+function degis(w,o,n,eski,yeni){let i=o,e=o+n;while(i<e-1&&w[i]!==eski)i++;while(i>o&&w[i-1]>yeni){w[i]=w[i-1];i--}while(i<e-1&&w[i+1]<yeni){w[i]=w[i+1];i++}w[i]=yeni}
+function ayir(L,R,sr,mono,ilerle){
+ const N=4096,H=1024,K=N/2+1,len=L.length,fft=fftPlan(N),win=new Float64Array(N);for(let i=0;i<N;i++)win[i]=Math.sqrt(.5-.5*Math.cos(2*Math.PI*i/N));
+ const T=17,TY=8,F=31,FY=15,D=TY+1;
+ const V=new Float32Array(len),B=new Float32Array(len),DL=new Float32Array(len),DR=new Float32Array(len);
+ const zam=new Float32Array(K*T),gec=new Float32Array(K*T),sp=new Float32Array(D*K*4),mags=new Float32Array(D*K),cen=new Float32Array(D*K);
+ const xy=new Float64Array(K),xx=new Float64Array(K),fs=new Float32Array(F),re=new Float64Array(N),im=new Float64Array(N),r2=new Float64Array(N),i2=new Float64Array(N);
+ const vb=new Float32Array(K),bb=new Float32Array(K);for(let k=0;k<K;k++){const f=k*sr/N;bb[k]=1-adim(130,190,f);vb[k]=(1-bb[k])*(1-adim(11000,15000,f))}
+ const say=Math.ceil((len+N)/H)+1;
+ for(let t=0;t<say+TY;t++){
+  const bas=t*H-(N-H);
+  if(t<say){for(let i=0;i<N;i++){const p=bas+i,ok=p>=0&&p<len;re[i]=ok?L[p]*win[i]:0;im[i]=ok?R[p]*win[i]:0}fft(re,im,false)}else{re.fill(0);im.fill(0)}
+  const y=t%D,ys=y*K,o=(t%T)*K;
+  for(let k=0;k<K;k++){const j=(N-k)&(N-1),lr=(re[k]+re[j])/2,li=(im[k]-im[j])/2,rr=(im[k]+im[j])/2,ri=(re[j]-re[k])/2,q=(ys+k)*4;
+   sp[q]=lr;sp[q+1]=li;sp[q+2]=rr;sp[q+3]=ri;const e=lr*lr+li*li+rr*rr+ri*ri,m=Math.fround(Math.sqrt(e));mags[ys+k]=m;
+   xy[k]=.55*xy[k]+.45*2*(lr*rr+li*ri);xx[k]=.55*xx[k]+.45*e;cen[ys+k]=mono?0:adim(.6,.96,xy[k]/(xx[k]+1e-9));
+   degis(zam,k*T,T,gec[o+k],m);gec[o+k]=m}
+  const u=t-TY;if(u<0)continue;const ks=(u%D)*K;
+  // frekans ekseninde kayan ortanca
+  for(let i=0;i<F;i++)fs[i]=mags[ks+Math.min(K-1,Math.abs(i-FY))];fs.sort();
+  for(let k=0;k<K;k++){if(k>0){const es=k-1-FY,ye=k+FY;degis(fs,0,F,mags[ks+(es<0?-es:es)],mags[ks+(ye>=K?2*K-2-ye:ye)])}
+   const P=fs[FY],A=zam[k*T+TY],p2=P*P,d=adim(.55,.92,p2/(p2+A*A+1e-12)),q=(ks+k)*4,lr=sp[q],li=sp[q+1],rr=sp[q+2],ri=sp[q+3];
+   const mr=(lr+rr)/2,mi=(li+ri)/2,gv=cen[ks+k]*vb[k]*(1-d),gb=bb[k]*(1-d),j=(N-k)&(N-1);
+   const vr=mr*gv,vi=mi*gv,br=mr*gb,bi=mi*gb,ar=lr*d,ai=li*d,er=rr*d,ei=ri*d;
+   re[k]=vr-bi;im[k]=vi+br;r2[k]=ar-ei;i2[k]=ai+er;
+   if(j!==k){re[j]=vr+bi;im[j]=br-vi;r2[j]=ar+ei;i2[j]=er-ai}}
+  im[0]=im[0]||0;fft(re,im,true);fft(r2,i2,true);const ub=u*H-(N-H),g=1/(2*N);
+  for(let i=0;i<N;i++){const p=ub+i;if(p<0||p>=len)continue;const w=win[i]*g;V[p]+=re[i]*w;B[p]+=im[i]*w;DL[p]+=r2[i]*w;DR[p]+=i2[i]*w}
+  if(t%200===0)ilerle(t/say)}
+ return[V,B,DL,DR]}
+// Tonu bozmadan uzat/kısalt (WSOLA). Bütün kanallara aynı kesim noktaları uygulanır.
+function uzat(ch,oran,ilerle){const N=4096,H=2048,ARA=640,len=ch[0].length,yeni=Math.max(1,Math.round(len*oran)),S=4,W=N/2/S|0;
+ const kl=Math.ceil(len/S)+1,ds=new Float32Array(kl),iki=Math.min(2,ch.length);for(let i=0;i<kl;i++){let a=0;for(let c=0;c<iki;c++)for(let j=0;j<S;j++)a+=ch[c][i*S+j]||0;ds[i]=a}
+ const win=new Float32Array(N);for(let i=0;i<N;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/N);
+ const out=ch.map(()=>new Float32Array(yeni));let on=-H;const kac=Math.ceil(yeni/H)+1;
+ for(let k=0;k<kac;k++){const op=(k-1)*H,hedef=Math.round(op/oran);let p=hedef;
+  if(k>0){const dog=on+H,a=Math.round(dog/S);let en=-1e9,ed=0;
+   for(let d=-ARA/S;d<=ARA/S;d++){const b=Math.round(hedef/S)+d;let c=0,e=1e-6;for(let i=0;i<W;i+=2){const x=ds[a+i]||0,y=ds[b+i]||0;c+=x*y;e+=y*y}c/=Math.sqrt(e);if(c>en){en=c;ed=b}}
+   let b0=ed*S;en=-1e9;const m=ch[0];for(let d=-S;d<=S;d++){let c=0,e=1e-6;for(let i=0;i<H;i+=3){const x=m[dog+i]||0,y=m[b0+d+i]||0;c+=x*y;e+=y*y}c/=Math.sqrt(e);if(c>en){en=c;p=b0+d}}}
+  for(let c=0;c<ch.length;c++){const x=ch[c],y=out[c];for(let i=0;i<N;i++){const q=op+i,z=p+i;if(q>=0&&q<yeni&&z>=0&&z<len)y[q]+=x[z]*win[i]}}
+  on=p;if(k%100===0)ilerle(k/kac)}
+ return out}
+function mp3(L,R,sr,ilerle){if(!self.lamejs)importScripts('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js');const e=new lamejs.Mp3Encoder(2,sr,192),n=1152,a=new Int16Array(n),b=new Int16Array(n),o=[];
+ const s=x=>x>1?32767:x<-1?-32768:x*32767;let c=0;for(let i=0;i<L.length;i+=n){for(let j=0;j<n;j++){a[j]=s(L[i+j]||0);b[j]=s(R[i+j]||0)}const d=e.encodeBuffer(a,b);if(d.length)o.push(new Uint8Array(d));if(++c%300===0)ilerle(i/L.length)}
+ const d=e.flush();if(d.length)o.push(new Uint8Array(d));return new Blob(o,{type:'audio/mpeg'})}
+self.onmessage=e=>{const m=e.data,il=x=>postMessage({id:m.id,p:x});try{let s;if(m.is==='ayir')s=ayir(m.ch[0],m.ch[1],m.sr,m.mono,il);if(m.is==='uzat')s=uzat(m.ch,m.oran,il);if(m.is==='mp3')s=mp3(m.ch[0],m.ch[1],m.sr,il);
+ postMessage({id:m.id,s},Array.isArray(s)?s.map(x=>x.buffer):[])}catch(h){postMessage({id:m.id,h:String(h&&h.message||h)})}};
+</script>
+<script src="app.js"></script>
+</body>
+</html>
