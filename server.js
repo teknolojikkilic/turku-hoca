@@ -30,11 +30,12 @@ const ayarOku = async k => (await sor('select deger from ayar where anahtar=$1',
 /* Özel link ve oturum: linke bir kez dokunan cihaz hatırlanır */
 const esit = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const imza = (gizli, son) => crypto.createHmac('sha256', gizli).update('oturum.' + son).digest('hex');
-const yeniDavet = () => ({ link: crypto.randomBytes(12).toString('base64url'), gizli: crypto.randomBytes(32).toString('hex') });
+const yeniDavet = () => ({ link: crypto.randomBytes(10).toString('hex'), gizli: crypto.randomBytes(32).toString('hex') });
 async function davetOku() {
   const d = await ayarOku('davet');
-  if (d) return d;
-  await sor(`insert into ayar values ('davet', $1) on conflict do nothing`, [yeniDavet()]);
+  if (d && /^[0-9a-f]{20}$/.test(d.link)) return d;
+  // Yalnız harf ve rakam: sonu işaretle biten link mesajlaşma uygulamalarında kopabiliyor
+  await sor(`insert into ayar values ('davet', $1) on conflict (anahtar) do update set deger=excluded.deger where ayar.deger->>'link' !~ '^[0-9a-f]{20}$'`, [yeniDavet()]);
   return ayarOku('davet');
 }
 function cerezYaz(req, res, davet) {
